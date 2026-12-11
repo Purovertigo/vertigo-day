@@ -16,9 +16,7 @@ Consulta tus citas y recordatorios de Apple de un vistazo en la pantalla de bloq
 
 ## Vídeo de ejemplo
 
-[![Vista previa del vídeo de VÉRTIGO DAY en estilo Marfil](demo-vertigo-day-portada.jpg)](demo-vertigo-day.mp4)
-
-[Ver el vídeo](demo-vertigo-day.mp4) · [Descargar MP4](demo-vertigo-day.mp4?raw=true)
+https://github.com/user-attachments/assets/a6c678a7-ebfb-4399-ad4e-61f95bbae0f2
 
 Demostración visual del estilo Marfil con una agenda ficticia.
 
