@@ -1,5 +1,8 @@
-from flask import Flask, request, send_file, render_template_string
-from wallpaper_design import render_wallpaper
+from flask import Flask, abort, redirect, request, send_file, render_template_string, url_for
+from wallpaper_design import DEFAULT_THEME, THEMES, render_wallpaper
+from wallpaper_gallery import PAGE as STYLES_PAGE, demo_jpeg
+from hmac import compare_digest
+from pathlib import Path
 import datetime as dt, calendar, sqlite3, io, os, json, hashlib
 app = Flask(__name__)
 BASE = os.path.dirname(__file__)
@@ -131,16 +134,58 @@ def home():
             else:
                 fila.append({'n': 0, 'hoy': False, 'eventos': 0, 'titulo': ''})
         semanas.append(fila)
-    return render_template_string('''<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#10151e;color:white;font:17px system-ui;max-width:800px;margin:30px auto;padding:16px}section{background:#202938;padding:18px;border-radius:20px;margin:10px 0}a{color:#75afff}li{margin:4px 0}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dia{background:#171e2a;border-radius:12px;min-height:58px;padding:7px}.num{font-weight:700}.hoy .num{background:#536a87;border-radius:999px;padding:2px 8px}.con .num{border-bottom:4px solid #e8bd75}.tit{display:block;color:#e8bd75;font-size:11px;line-height:1.15;margin-top:5px}.cab{color:#aab4c5;text-align:center}small{color:#aab4c5}</style><h1>VÉRTIGO DAY</h1><p>Última sincronización: <b>{{last or 'aún ninguna'}}</b></p><p>Eventos almacenados: <b>{{nev}}</b>{% if rango %} (del {{rango[0].strftime('%d/%m')}} al {{rango[1].strftime('%d/%m')}}){% endif %}</p><p><a href="/wallpaper.png">Ver fondo dinámico</a></p>{% if org %}<section><b>🧠 VÉRTIGO ORGANIZER</b>{% if org.pendientes %} · <b style="color:#ffd16b">{{org.pendientes}} propuesta(s) pendiente(s) de tu aprobación</b>{% endif %}<p>{{org.resumen}}</p><p><a href="{{org.panel_url}}">Abrir el panel del Organizer</a></p></section>{% endif %}<section><b>Calendario · {{mes}} {{anio}}</b><div class="cal">{% for s in cab %}<div class="cab">{{s}}</div>{% endfor %}{% for sem in semanas %}{% for d in sem %}<div class="dia{% if d.hoy %} hoy{% endif %}{% if d.eventos %} con{% endif %}">{% if d.n %}<span class="num">{{d.n}}</span>{% if d.titulo %}<span class="tit">{{d.titulo}}</span>{% endif %}{% endif %}</div>{% endfor %}{% endfor %}</div></section><section><b>Eventos de hoy ({{hoy|length}})</b><ul>{% for d,t in hoy %}<li>{{d.strftime('%H:%M')}} — {{t}}</li>{% endfor %}</ul></section>{% for n in names %}{% set p=loop.index0 %}<section><b style="color:{{colors[p]}}">{{n}}</b><ul>{% for t,q,due in rm if q==p %}<li>{{t}}{% if due %} <small>· vence {{due}}</small>{% endif %}</li>{% endfor %}</ul></section>{% endfor %}<p style="color:#aab4c5">Panel de consulta: los datos vienen de Calendario y Recordatorios de Apple vía el atajo. Aquí no se gestionan tareas.</p>''', names=names, colors=colors, hoy=hoy, rm=rm, last=last, nev=nev, rango=rango, semanas=semanas, mes=months[today.month - 1].capitalize(), anio=today.year, cab='L M X J V S D'.split(), org=org)
+    return render_template_string('''<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#10151e;color:white;font:17px system-ui;max-width:800px;margin:30px auto;padding:16px}section{background:#202938;padding:18px;border-radius:20px;margin:10px 0}a{color:#75afff}li{margin:4px 0}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dia{background:#171e2a;border-radius:12px;min-height:58px;padding:7px}.num{font-weight:700}.hoy .num{background:#536a87;border-radius:999px;padding:2px 8px}.con .num{border-bottom:4px solid #e8bd75}.tit{display:block;color:#e8bd75;font-size:11px;line-height:1.15;margin-top:5px}.cab{color:#aab4c5;text-align:center}small{color:#aab4c5}</style><h1>VÉRTIGO DAY</h1><p>Última sincronización: <b>{{last or 'aún ninguna'}}</b></p><p>Eventos almacenados: <b>{{nev}}</b>{% if rango %} (del {{rango[0].strftime('%d/%m')}} al {{rango[1].strftime('%d/%m')}}){% endif %}</p><p><a href="/wallpaper.png">Ver fondo dinámico</a> · <a href="{{ url_for('styles') }}">Elegir estilo</a></p>{% if org %}<section><b>🧠 VÉRTIGO ORGANIZER</b>{% if org.pendientes %} · <b style="color:#ffd16b">{{org.pendientes}} propuesta(s) pendiente(s) de tu aprobación</b>{% endif %}<p>{{org.resumen}}</p><p><a href="{{org.panel_url}}">Abrir el panel del Organizer</a></p></section>{% endif %}<section><b>Calendario · {{mes}} {{anio}}</b><div class="cal">{% for s in cab %}<div class="cab">{{s}}</div>{% endfor %}{% for sem in semanas %}{% for d in sem %}<div class="dia{% if d.hoy %} hoy{% endif %}{% if d.eventos %} con{% endif %}">{% if d.n %}<span class="num">{{d.n}}</span>{% if d.titulo %}<span class="tit">{{d.titulo}}</span>{% endif %}{% endif %}</div>{% endfor %}{% endfor %}</div></section><section><b>Eventos de hoy ({{hoy|length}})</b><ul>{% for d,t in hoy %}<li>{{d.strftime('%H:%M')}} — {{t}}</li>{% endfor %}</ul></section>{% for n in names %}{% set p=loop.index0 %}<section><b style="color:{{colors[p]}}">{{n}}</b><ul>{% for t,q,due in rm if q==p %}<li>{{t}}{% if due %} <small>· vence {{due}}</small>{% endif %}</li>{% endfor %}</ul></section>{% endfor %}<p style="color:#aab4c5">Panel de consulta: los datos vienen de Calendario y Recordatorios de Apple vía el atajo. Aquí no se gestionan tareas.</p>''', names=names, colors=colors, hoy=hoy, rm=rm, last=last, nev=nev, rango=rango, semanas=semanas, mes=months[today.month - 1].capitalize(), anio=today.year, cab='L M X J V S D'.split(), org=org)
+
+def current_theme():
+    with db() as c:
+        row = c.execute("SELECT v FROM meta WHERE k='wallpaper_theme'").fetchone()
+    return row[0] if row and row[0] in THEMES else DEFAULT_THEME
+
+
+@app.route('/estilos', methods=['GET', 'POST'])
+def styles():
+    active = current_theme()
+    selected, error, status = active, None, 200
+    if request.method == 'POST':
+        selected = request.form.get('theme', '')
+        try:
+            expected = Path(TOKEN_FILE).read_bytes().strip()
+        except OSError:
+            expected = b''
+        provided = request.form.get('token', '').encode('utf-8')
+        if not expected or not compare_digest(provided, expected):
+            error, status = 'La clave de sincronización no coincide.', 403
+        elif selected not in THEMES:
+            error, status = 'Selecciona uno de los estilos disponibles.', 400
+        else:
+            with db() as c:
+                c.execute("INSERT OR REPLACE INTO meta(k,v) VALUES('wallpaper_theme',?)", (selected,))
+            return redirect(url_for('styles', guardado=1), code=303)
+    return render_template_string(
+        STYLES_PAGE, themes=THEMES, active=active,
+        selected=selected if selected in THEMES else active, error=error,
+        saved=request.method == 'GET' and request.args.get('guardado') == '1',
+    ), status
+
+
+@app.route('/estilos/muestra/<theme>.jpg')
+def style_sample(theme):
+    if theme not in THEMES:
+        abort(404)
+    return send_file(io.BytesIO(demo_jpeg(theme)), mimetype='image/jpeg', max_age=3600)
+
 
 @app.route('/wallpaper.png')
 def wallpaper():
+    selected = request.args.get('theme')
+    theme = selected if selected in THEMES else current_theme()
     events, reminders = load(for_wallpaper=True)
-    image = render_wallpaper(dt.date.today(), events, reminders, parse_dt)
+    image = render_wallpaper(dt.date.today(), events, reminders, parse_dt, theme)
     buffer = io.BytesIO()
     image.save(buffer, 'PNG')
     buffer.seek(0)
     return send_file(buffer, mimetype='image/png', max_age=0)
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8765)

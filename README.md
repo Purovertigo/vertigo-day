@@ -1,12 +1,23 @@
 # VÉRTIGO DAY · Calendario de bloqueo
 
-Consulta tus citas y recordatorios de Apple de un vistazo en la pantalla de bloqueo del iPhone. El diseño muestra el avance del año, el día actual y las citas de varios días en una sola barra.
+Consulta tus citas y recordatorios de Apple de un vistazo en la pantalla de bloqueo del iPhone. El atajo VÉRTIGO DAY sincroniza los próximos 30 días y aplica el fondo que genera el servidor. iOS muestra el reloj, los widgets y los botones.
 
-El atajo **VÉRTIGO DAY · Calendario de bloqueo** reúne los eventos de los próximos 30 días y los recordatorios pendientes, envía los datos al servidor y aplica el fondo que este genera. iOS muestra el reloj, los widgets y los botones.
+![Cuatro estilos de VÉRTIGO DAY con agenda ficticia](fondos-vista-previa.jpg)
 
-Este paquete contiene el servidor y el nuevo diseño del fondo. Cada persona usa su propio servidor y su propia clave. La imagen del calendario contiene los títulos de las citas y de los recordatorios con fecha y queda visible en la pantalla de bloqueo.
+| Estilo | Diseño |
+| --- | --- |
+| Editorial | Calendario mensual en carbón y arena. |
+| Agenda | Calendario compacto de alto contraste con una lista de próximas citas. |
+| Cristal Costa | Calendario primero, progreso anual debajo y tarjetas translúcidas sobre una foto costera original. |
+| Marfil | Calendario claro con tonos de papel y acentos cobre. |
 
-![Vista previa con datos de ejemplo](pantalla-de-bloqueo.jpg)
+## Elegir un fondo
+
+Abre el panel desde Safari y toca **Elegir estilo**. También puedes abrir la ruta `/estilos` en la URL de tu servidor. Las miniaturas usan fechas y textos ficticios. Elige un diseño, introduce tu clave de sincronización y toca **Guardar estilo**. Luego ejecuta tu atajo en el iPhone para aplicar el fondo. El servidor recuerda tu elección y la usa en `/wallpaper.png`.
+
+Si quieres fijar un fondo distinto en un atajo concreto, añade `?theme=editorial`, `?theme=agenda`, `?theme=cristal` o `?theme=marfil` a la descarga de la imagen. Esa selección solo afecta a esa petición.
+
+El fondo aplicado desde el atajo muestra tu agenda real. El estilo Cristal Costa compone el efecto de vidrio en el PNG sobre la foto incluida; iOS recibe una imagen final.
 
 ## Servidor
 
@@ -22,11 +33,11 @@ Conecta el iPhone por tu red privada o mediante un proxy privado que dé acceso 
 
 ## Actualizar una instalación existente
 
-Haz una copia de tu carpeta actual. Sustituye `app.py` y añade `wallpaper_design.py` junto a él. Conserva `day.db`, `token.txt` y, si usas los ajustes del panel, los archivos `organizer-*.json`. Reinicia el servicio con su configuración habitual. Comprueba en el navegador que `/wallpaper.png` muestra el diseño nuevo y después ejecuta tu atajo existente.
+Haz una copia de tu carpeta actual. Copia `app.py`, `wallpaper_design.py`, `wallpaper_gallery.py` y `cristal-costa.jpg` juntos en la carpeta donde vive el servicio. Conserva `day.db`, `token.txt` y, si usas los ajustes del panel, los archivos `organizer-*.json`. Reinicia el servicio con su configuración habitual. Abre `/estilos` y comprueba las cuatro muestras. Si el atajo ya descarga `/wallpaper.png`, la elección guardada se aplicará cuando lo vuelvas a ejecutar.
 
 ## Configuración en Atajos
 
-1. Crea un atajo llamado **VÉRTIGO DAY · Calendario de bloqueo**. Si ya tienes uno que sincroniza tu agenda, puedes duplicarlo y renombrar la copia. Guarda una variable de texto para la URL base y otra para la clave. Los valores de ejemplo son `https://tu-servidor.example` y `TU_CLAVE`.
+1. Crea un atajo llamado **VÉRTIGO DAY · Calendario de bloqueo** o duplica y renombra tu atajo actual. Guarda una variable de texto para la URL base y otra para la clave. Los valores de ejemplo son `https://tu-servidor.example` y `TU_CLAVE`.
 2. Busca los eventos de los próximos 30 días y los recordatorios sin completar. Envía un POST a `URL_BASE/sync` con la cabecera `X-Vertigo-Token` y JSON con las listas `events` y `reminders`:
 
    ```json
@@ -41,14 +52,9 @@ Haz una copia de tu carpeta actual. Sustituye `app.py` y añade `wallpaper_desig
 
 ## Compartir una copia
 
-Comparte el enlace de este repositorio o descarga el código desde **Code → Download ZIP**.
+Comparte el enlace de este repositorio o descarga el código con **Code → Download ZIP**.
 
-Para compartir también el atajo de iPhone:
-
-1. Duplica tu atajo y llama a la copia **VÉRTIGO DAY · Calendario de bloqueo**.
-2. Sustituye la URL y la clave por los valores de ejemplo. Revisa las acciones de envío y descarga.
-3. Añade dos preguntas de importación para que cada persona introduzca su propia URL y clave.
-4. Desde el editor de la copia, pulsa **Compartir → Copiar enlace de iCloud**.
+Si también quieres compartir el atajo, duplica tu copia personal y llama a la nueva **VÉRTIGO DAY · Calendario de bloqueo**. Sustituye la URL y la clave en todas las acciones por los valores de ejemplo. Añade dos preguntas de importación para que cada persona introduzca sus propios valores y usa **Compartir → Copiar enlace de iCloud** en la copia.
 
 - [Compartir atajos en el iPhone](https://support.apple.com/es-lamr/guide/shortcuts/apdf01f8c054/ios)
 - [Añadir preguntas de importación](https://support.apple.com/guide/shortcuts/add-import-questions-to-shared-shortcuts-apdf330fd3a0/10.0/ios/27)
