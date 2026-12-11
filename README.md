@@ -58,3 +58,7 @@ Si también quieres compartir el atajo, duplica tu copia personal y llama a la n
 
 - [Compartir atajos en el iPhone](https://support.apple.com/es-lamr/guide/shortcuts/apdf01f8c054/ios)
 - [Añadir preguntas de importación](https://support.apple.com/guide/shortcuts/add-import-questions-to-shared-shortcuts-apdf330fd3a0/10.0/ios/27)
+
+## Licencia
+
+El código se distribuye bajo la [licencia MIT](LICENSE).
