@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+token.txt
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.log
+organizer-overlay.json
+organizer-status.json
