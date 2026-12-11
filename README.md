@@ -14,6 +14,14 @@ Consulta tus citas y recordatorios de Apple de un vistazo en la pantalla de bloq
 
 [Ver Ámbar a tamaño completo](ambar-vista-previa.jpg).
 
+## Vídeo de ejemplo
+
+[![Vista previa del vídeo de VÉRTIGO DAY en estilo Marfil](demo-vertigo-day-portada.jpg)](demo-vertigo-day.mp4)
+
+[Ver el vídeo](demo-vertigo-day.mp4) · [Descargar MP4](demo-vertigo-day.mp4?raw=true)
+
+Demostración visual del estilo Marfil con una agenda ficticia.
+
 ## Elige cómo instalarlo
 
 - **[Solo iPhone](INSTALACION.md#1-solo-iphone)**. Modo local experimental con Scriptable y Atajos. Incluye Ámbar y una muestra con datos ficticios.
