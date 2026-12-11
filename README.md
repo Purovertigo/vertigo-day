@@ -1,6 +1,8 @@
-# VÉRTIGO DAY · Calendario para la pantalla de bloqueo
+# VÉRTIGO DAY · Calendario de bloqueo
 
-El atajo de iPhone «Eventos Apple 2» reúne los eventos de los próximos 30 días y los recordatorios pendientes de Apple. Los envía a un servidor, descarga el PNG que genera y aplica la imagen como fondo de la pantalla de bloqueo. El reloj, los widgets y los botones los muestra iOS.
+Consulta tus citas y recordatorios de Apple de un vistazo en la pantalla de bloqueo del iPhone. El diseño muestra el avance del año, el día actual y las citas de varios días en una sola barra.
+
+El atajo **VÉRTIGO DAY · Calendario de bloqueo** reúne los eventos de los próximos 30 días y los recordatorios pendientes, envía los datos al servidor y aplica el fondo que este genera. iOS muestra el reloj, los widgets y los botones.
 
 Este paquete contiene el servidor y el nuevo diseño del fondo. Cada persona usa su propio servidor y su propia clave. La imagen del calendario contiene los títulos de las citas y de los recordatorios con fecha y queda visible en la pantalla de bloqueo.
 
@@ -24,7 +26,7 @@ Haz una copia de tu carpeta actual. Sustituye `app.py` y añade `wallpaper_desig
 
 ## Configuración en Atajos
 
-1. Crea un atajo o duplica «Eventos Apple 2». En la copia, guarda una variable de texto para la URL base y otra para la clave. Los valores de ejemplo son `https://tu-servidor.example` y `TU_CLAVE`.
+1. Crea un atajo llamado **VÉRTIGO DAY · Calendario de bloqueo**. Si ya tienes uno que sincroniza tu agenda, puedes duplicarlo y renombrar la copia. Guarda una variable de texto para la URL base y otra para la clave. Los valores de ejemplo son `https://tu-servidor.example` y `TU_CLAVE`.
 2. Busca los eventos de los próximos 30 días y los recordatorios sin completar. Envía un POST a `URL_BASE/sync` con la cabecera `X-Vertigo-Token` y JSON con las listas `events` y `reminders`:
 
    ```json
@@ -39,7 +41,14 @@ Haz una copia de tu carpeta actual. Sustituye `app.py` y añade `wallpaper_desig
 
 ## Compartir una copia
 
-Comparte este ZIP para que cada persona monte su propia versión. Si también compartes un enlace de iCloud del atajo, duplica «Eventos Apple 2» y llama a la copia «VÉRTIGO DAY · Calendario de bloqueo». Sustituye la URL y la clave en todas las acciones de esa copia por los valores de ejemplo. Revisa las acciones de POST y descarga. Para que cada persona introduzca sus propios valores al configurar la copia, añade dos preguntas de importación en los detalles del atajo, una para la URL y otra para la clave. En el editor de la copia pulsa Compartir y elige Copiar enlace de iCloud.
+Comparte el enlace de este repositorio o descarga el código desde **Code → Download ZIP**.
+
+Para compartir también el atajo de iPhone:
+
+1. Duplica tu atajo y llama a la copia **VÉRTIGO DAY · Calendario de bloqueo**.
+2. Sustituye la URL y la clave por los valores de ejemplo. Revisa las acciones de envío y descarga.
+3. Añade dos preguntas de importación para que cada persona introduzca su propia URL y clave.
+4. Desde el editor de la copia, pulsa **Compartir → Copiar enlace de iCloud**.
 
 - [Compartir atajos en el iPhone](https://support.apple.com/es-lamr/guide/shortcuts/apdf01f8c054/ios)
 - [Añadir preguntas de importación](https://support.apple.com/guide/shortcuts/add-import-questions-to-shared-shortcuts-apdf330fd3a0/10.0/ios/27)
