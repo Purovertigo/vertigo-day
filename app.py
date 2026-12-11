@@ -11,11 +11,17 @@ TOKEN_FILE = os.path.join(BASE, 'token.txt')
 names = ['Importante y urgente', 'Importante', 'Urgente', 'Algún día']
 colors = ['#ff8279', '#75afff', '#ffd16b', '#aab4c5']
 
+def matches_token(provided):
+    try:
+        expected = Path(TOKEN_FILE).read_bytes().strip()
+    except OSError:
+        return False
+    return bool(expected) and compare_digest(provided.encode('utf-8'), expected)
+
+
 def token_ok():
-    try: tok = open(TOKEN_FILE).read().strip()
-    except Exception: return False
-    if not tok: return False
-    return request.headers.get('X-Vertigo-Token') == tok or request.args.get('t') == tok
+    return matches_token(request.headers.get('X-Vertigo-Token', ''))
+
 
 def db():
     c = sqlite3.connect(DB)
@@ -148,12 +154,7 @@ def styles():
     selected, error, status = active, None, 200
     if request.method == 'POST':
         selected = request.form.get('theme', '')
-        try:
-            expected = Path(TOKEN_FILE).read_bytes().strip()
-        except OSError:
-            expected = b''
-        provided = request.form.get('token', '').encode('utf-8')
-        if not expected or not compare_digest(provided, expected):
+        if not matches_token(request.form.get('token', '')):
             error, status = 'La clave de sincronización no coincide.', 403
         elif selected not in THEMES:
             error, status = 'Selecciona uno de los estilos disponibles.', 400

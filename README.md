@@ -13,7 +13,7 @@ Consulta tus citas y recordatorios de Apple de un vistazo en la pantalla de bloq
 
 ## Elegir un fondo
 
-Abre el panel desde Safari y toca **Elegir estilo**. También puedes abrir la ruta `/estilos` en la URL de tu servidor. Las miniaturas usan fechas y textos ficticios. Elige un diseño, introduce tu clave de sincronización y toca **Guardar estilo**. Luego ejecuta tu atajo en el iPhone para aplicar el fondo. El servidor recuerda tu elección y la usa en `/wallpaper.png`.
+Abre el panel desde Safari y toca **Elegir estilo**. También puedes abrir la ruta `/estilos` en la URL de tu servidor. Las miniaturas están marcadas como **Agenda de ejemplo** y se generan con citas y recordatorios ficticios definidos en el código. Elige un diseño, introduce tu clave de sincronización y toca **Guardar estilo**. Luego ejecuta tu atajo en el iPhone para aplicar el fondo. El servidor recuerda tu elección y la usa en `/wallpaper.png`.
 
 Si quieres fijar un fondo distinto en un atajo concreto, añade `?theme=editorial`, `?theme=agenda`, `?theme=cristal` o `?theme=marfil` a la descarga de la imagen. Esa selección solo afecta a esa petición.
 
@@ -38,7 +38,7 @@ Haz una copia de tu carpeta actual. Copia `app.py`, `wallpaper_design.py`, `wall
 ## Configuración en Atajos
 
 1. Crea un atajo llamado **VÉRTIGO DAY · Calendario de bloqueo** o duplica y renombra tu atajo actual. Guarda una variable de texto para la URL base y otra para la clave. Los valores de ejemplo son `https://tu-servidor.example` y `TU_CLAVE`.
-2. Busca los eventos de los próximos 30 días y los recordatorios sin completar. Envía un POST a `URL_BASE/sync` con la cabecera `X-Vertigo-Token` y JSON con las listas `events` y `reminders`:
+2. Busca los eventos de los próximos 30 días y los recordatorios sin completar. Envía un POST a `URL_BASE/sync` con la cabecera `X-Vertigo-Token` y JSON con las listas `events` y `reminders`. Si tu atajo antiguo enviaba la clave por URL, mueve ese valor a la cabecera y borra el parámetro de la URL:
 
    ```json
    {

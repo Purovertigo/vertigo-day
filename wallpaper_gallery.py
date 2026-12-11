@@ -3,37 +3,42 @@ import datetime as dt
 import io
 from functools import lru_cache
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
-from wallpaper_design import render_wallpaper
+from wallpaper_design import font, render_wallpaper
 
-DEMO_DATE = dt.date(2026, 12, 11)
+DEMO_DATE = dt.date(2027, 10, 12)
 DEMO_EVENTS = [
     (
-        dt.datetime(2026, 12, day, 18),
-        dt.datetime(2026, 12, day, 19),
+        dt.datetime(2027, 10, day, 18),
+        dt.datetime(2027, 10, day, 19),
         title,
     )
     for day, title in (
-        (3, "Entreno"), (5, "Paseo"), (6, "Comida"), (7, "Revisión"),
-        (8, "Rodaje"), (10, "Natación"), (11, "Reunión"), (11, "Café"),
-        (11, "Recados"), (13, "Club de foto"), (15, "Dentista"), (16, "Taller"),
-        (20, "Sendero"), (21, "Recogida"), (23, "Grabación"), (26, "Cine"),
-        (28, "Celebración"), (31, "Cena"),
+        (2, "Taller lunar"), (4, "Mapa estelar"), (6, "Ensayo polar"),
+        (8, "Rodaje piloto"), (9, "Luz violeta"), (12, "Visita a Orión"),
+        (12, "Mesa piloto"), (12, "Prueba de luz"), (13, "Expo Violeta"),
+        (15, "Proyecto Faro"), (20, "Ruta de Atlas"), (21, "Revisión lunar"),
+        (25, "Toma de voz"), (28, "Cierre piloto"), (31, "Muestra Nube"),
     )
-] + [(dt.datetime(2026, 12, 17), dt.datetime(2026, 12, 20), "Escapada a la sierra")]
+] + [(dt.datetime(2027, 10, 16), dt.datetime(2027, 10, 19), "Festival ficticio de Orión")]
 DEMO_REMINDERS = [
-    (title, 0, f"2026-12-{day:02d}")
+    (title, 0, f"2027-10-{day:02d}")
     for day, title in (
-        (4, "Comprar té"), (9, "Llamar"), (10, "Enviar fotos"), (14, "Reservar"),
-        (18, "Confirmar"), (22, "Pedir cita"), (23, "Regalos"), (28, "Renovar"),
+        (4, "Crear boceto"), (7, "Enviar plano"), (10, "Revisar maqueta"),
+        (14, "Probar luces"), (18, "Exportar demo"), (22, "Anotar color"),
+        (25, "Ordenar fotos"), (28, "Cerrar guion"),
     )
-] + [("Tarea sin fecha", 0, "")]
+] + [("Tarea ficticia sin fecha", 0, "")]
 
 
 def render_demo(theme):
-    return render_wallpaper(DEMO_DATE, DEMO_EVENTS, DEMO_REMINDERS,
-                            lambda due: dt.datetime.fromisoformat(due) if due else None, theme)
+    image = render_wallpaper(DEMO_DATE, DEMO_EVENTS, DEMO_REMINDERS,
+                             lambda due: dt.datetime.fromisoformat(due) if due else None, theme)
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((380, 660, 826, 722), radius=28, fill="#24201d", outline="#aa9281", width=2)
+    draw.text((603, 691), "AGENDA DE EJEMPLO", font=font(24, "bold"), anchor="mm", fill="#f3e7d8")
+    return image
 
 
 @lru_cache(maxsize=4)
