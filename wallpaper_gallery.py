@@ -5,7 +5,7 @@ from functools import lru_cache
 
 from PIL import Image, ImageDraw
 
-from wallpaper_design import font, render_wallpaper
+from wallpaper_design import THEMES, font, render_wallpaper
 
 DEMO_DATE = dt.date(2027, 10, 12)
 DEMO_EVENTS = [
@@ -41,7 +41,7 @@ def render_demo(theme):
     return image
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=len(THEMES))
 def demo_jpeg(theme):
     image = render_demo(theme).resize((402, 874), Image.Resampling.LANCZOS)
     buffer = io.BytesIO()
@@ -65,7 +65,7 @@ PAGE = """<!doctype html>
     .intro,.description{color:#d4c6b7}
     fieldset{border:0;margin:1.5rem 0;padding:0;min-width:0}
     legend{padding:0 0 .65rem;font-weight:650}
-    .choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+    .choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem}
     .choice{display:block;cursor:pointer;background:#26211e;border:1px solid #554940;border-radius:1rem;
       padding:.5rem;overflow:hidden}
     .choice:has(input:checked){outline:2px solid #e4c4a0;outline-offset:2px}
@@ -81,6 +81,7 @@ PAGE = """<!doctype html>
     button{background:#e4c4a0;color:#231913;font-weight:700;cursor:pointer}
     :focus-visible{outline:2px solid #f6d5aa;outline-offset:3px}
     .notice{border-left:3px solid #e4c4a0;padding:.6rem .8rem;background:#302720}
+    @media(max-width:950px){.choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:700px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
 </head>

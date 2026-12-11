@@ -2,7 +2,7 @@
 
 Consulta tus citas y recordatorios de Apple de un vistazo en la pantalla de bloqueo del iPhone. El atajo VÉRTIGO DAY sincroniza los próximos 30 días y aplica el fondo que genera el servidor. iOS muestra el reloj, los widgets y los botones.
 
-![Cuatro estilos de VÉRTIGO DAY con agenda ficticia](fondos-vista-previa.jpg)
+![Cinco estilos de VÉRTIGO DAY con agenda ficticia](fondos-vista-previa.jpg)
 
 | Estilo | Diseño |
 | --- | --- |
@@ -10,12 +10,15 @@ Consulta tus citas y recordatorios de Apple de un vistazo en la pantalla de bloq
 | Agenda | Calendario compacto de alto contraste con una lista de próximas citas. |
 | Cristal Costa | Calendario primero, progreso anual debajo y tarjetas translúcidas sobre una foto costera original. |
 | Marfil | Calendario claro con tonos de papel y acentos cobre. |
+| Ámbar | Barra dorada, halo alrededor de hoy y próximas citas. Adaptado del prototipo v0.4b. |
+
+[Ver Ámbar a tamaño completo](ambar-vista-previa.jpg).
 
 ## Elegir un fondo
 
 Abre el panel desde Safari y toca **Elegir estilo**. También puedes abrir la ruta `/estilos` en la URL de tu servidor. Las miniaturas están marcadas como **Agenda de ejemplo** y se generan con citas y recordatorios ficticios definidos en el código. Elige un diseño, introduce tu clave de sincronización y toca **Guardar estilo**. Luego ejecuta tu atajo en el iPhone para aplicar el fondo. El servidor recuerda tu elección y la usa en `/wallpaper.png`.
 
-Si quieres fijar un fondo distinto en un atajo concreto, añade `?theme=editorial`, `?theme=agenda`, `?theme=cristal` o `?theme=marfil` a la descarga de la imagen. Esa selección solo afecta a esa petición.
+Si quieres fijar un fondo distinto en un atajo concreto, añade `?theme=editorial`, `?theme=agenda`, `?theme=cristal`, `?theme=marfil` o `?theme=ambar` a la descarga de la imagen. Esa selección solo afecta a esa petición.
 
 El fondo aplicado desde el atajo muestra tu agenda real. El estilo Cristal Costa compone el efecto de vidrio en el PNG sobre la foto incluida; iOS recibe una imagen final.
 
@@ -33,7 +36,7 @@ Conecta el iPhone por tu red privada o mediante un proxy privado que dé acceso 
 
 ## Actualizar una instalación existente
 
-Haz una copia de tu carpeta actual. Copia `app.py`, `wallpaper_design.py`, `wallpaper_gallery.py` y `cristal-costa.jpg` juntos en la carpeta donde vive el servicio. Conserva `day.db`, `token.txt` y, si usas los ajustes del panel, los archivos `organizer-*.json`. Reinicia el servicio con su configuración habitual. Abre `/estilos` y comprueba las cuatro muestras. Si el atajo ya descarga `/wallpaper.png`, la elección guardada se aplicará cuando lo vuelvas a ejecutar.
+Haz una copia de tu carpeta actual. Copia `app.py`, `wallpaper_design.py`, `wallpaper_gallery.py` y `cristal-costa.jpg` juntos en la carpeta donde vive el servicio. Conserva `day.db`, `token.txt` y, si usas los ajustes del panel, los archivos `organizer-*.json`. Reinicia el servicio con su configuración habitual. Abre `/estilos` y comprueba las muestras de los cinco estilos. Si el atajo ya descarga `/wallpaper.png`, la elección guardada se aplicará cuando lo vuelvas a ejecutar.
 
 ## Configuración en Atajos
 

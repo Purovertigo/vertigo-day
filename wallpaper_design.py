@@ -5,7 +5,7 @@ from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 SIZE = (1206, 2622)
 MONTHS = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
@@ -19,6 +19,7 @@ THEMES = {
     "agenda": ("Agenda", "Alto contraste y un bloque con los próximos eventos."),
     "cristal": ("Cristal Costa", "Fotografía costera y tarjetas translúcidas."),
     "marfil": ("Marfil", "Papel cálido, tipografía editorial y acentos cobre."),
+    "ambar": ("Ámbar", "Fondo oscuro, brillo dorado y próximas citas."),
 }
 
 # Backdrop top and bottom, card, border, ink, muted text, accent and progress track.
@@ -27,12 +28,14 @@ COLORS = {
     "agenda": ("#19202d", "#0a1019", "#141d2a", "#354760", "#f2f6fc", "#bbc8d9", "#eac576", "#303f52"),
     "cristal": ("#1b2b3c", "#22282b", "#181e28", "#78899b", "#f9f5ef", "#dddce0", "#dbe6ef", "#4b5360"),
     "marfil": ("#322a25", "#b9a182", "#f3eadc", "#dbc8af", "#33241d", "#685548", "#925233", "#ded0bd"),
+    "ambar": ("#1a1511", "#1a1511", "#141820", "#4d4235", "#faf1e3", "#c5bdaf", "#e7b452", "#373138"),
 }
 EVENT = ("#29443e", "#c2e3d3")
 SPAN = ("#4b3441", "#f3ccdb")
 REMINDER = ("#4a3e2e", "#f0d7ae")
 DAY_COLORS = {
-    "marfil": (("#dce8df", "#264338"), ("#eadce6", "#543746"), ("#eddec9", "#624423"))
+    "marfil": (("#dce8df", "#264338"), ("#eadce6", "#543746"), ("#eddec9", "#624423")),
+    "ambar": (("#413426", "#ffe4b1"), ("#413247", "#f1d6f1"), ("#284052", "#d0e7f8")),
 }
 
 PHOTO = Path(__file__).with_name("cristal-costa.jpg")
@@ -68,6 +71,22 @@ def chip(draw, bounds, label, palette, reminder=False, size=21):
     typeface = font(size, "normal")
     draw.text((x + 24, (y + bottom) / 2), fit(draw, label, typeface, right - x - 30),
               font=typeface, fill=text, anchor="lm")
+
+
+def bar_sheen(image, x, y, width, height):
+    """Keep the reflection inside the completed segment at any progress value."""
+    reflection = Image.new("RGBA", (width + 1, height + 1))
+    brush = ImageDraw.Draw(reflection)
+    center = round(width * 0.70)
+    for offset, span, opacity in ((0, 62, 150), (72, 24, 84)):
+        edge = center + offset
+        brush.polygon(
+            ((edge, 0), (edge + span, 0), (edge + span - height, height), (edge - height, height)),
+            fill=(255, 242, 195, opacity),
+        )
+    clip = Image.new("L", reflection.size)
+    ImageDraw.Draw(clip).rounded_rectangle((0, 0, width, height), radius=min(width // 2, height // 2), fill=255)
+    image.paste(reflection.convert("RGB"), (x, y), ImageChops.multiply(clip, reflection.getchannel("A")))
 
 
 @lru_cache(maxsize=1)
@@ -111,6 +130,7 @@ def group_items(events, reminders, parse_date, grid_start, grid_end, palettes):
 def render_wallpaper(today, events, reminders, parse_date, theme=DEFAULT_THEME):
     theme = theme if theme in THEMES else DEFAULT_THEME
     top_color, bottom_color, board, border, ink, muted, accent, track = COLORS[theme]
+    gold = theme == "ambar"
     photo = coast_photo() if theme == "cristal" else None
     backdrop = ImageOps.colorize(Image.linear_gradient("L"), top_color, bottom_color).resize(SIZE)
     image = photo.copy() if photo is not None else backdrop
@@ -165,6 +185,8 @@ def render_wallpaper(today, events, reminders, parse_date, theme=DEFAULT_THEME):
             width = max(1, round(1012 * elapsed / total))
             draw.rounded_rectangle((97, top + 105, 97 + width, top + 127),
                                    radius=min(11, width // 2), fill=accent)
+            if gold:
+                bar_sheen(image, 97, top + 105, width, 22)
         footer_y = top + (232 if segmented else 157)
         label(97, footer_y, "Progreso del año", 24, color=muted)
         label(1109, footer_y, remaining_label, 24, color=muted, anchor="rt")
@@ -176,12 +198,14 @@ def render_wallpaper(today, events, reminders, parse_date, theme=DEFAULT_THEME):
     )
 
     # Keep both ends clear for the native iPhone clock, widgets and buttons.
-    compact = theme == "agenda"
+    compact = theme in ("agenda", "ambar")
     if theme == "cristal":
         top, week_height = 805, 136
     else:
         progress(805, segmented=not compact)
         top, week_height = (1045, 116) if compact else (1110, 143)
+        if gold:
+            week_height = 115
     grid_top = top + 132
     last_row = grid_top + week_height * len(weeks)
     card(top, last_row + 76)
@@ -191,6 +215,8 @@ def render_wallpaper(today, events, reminders, parse_date, theme=DEFAULT_THEME):
         label(GRID_X + col * CELL_W + CELL_W // 2, top + 110, weekday, 20, color=muted, anchor="mt")
 
     chip_start, lane_step, chip_height = (49, 26, 24) if compact else (64, 31, 27)
+    if gold:
+        chip_start = 52
     for row, week in enumerate(weeks):
         y = grid_top + row * week_height
         draw.line((86, y + 7, 1120, y + 7), fill=border, width=1)
@@ -199,11 +225,16 @@ def render_wallpaper(today, events, reminders, parse_date, theme=DEFAULT_THEME):
         for col, day in enumerate(week):
             center = GRID_X + col * CELL_W + CELL_W // 2
             mid = y + (29 if compact else 37)
+            color = ink if day.month == today.month else muted
             if day == today:
-                draw.rounded_rectangle((center - 24, mid - 18, center + 24, mid + 18), radius=18, fill=accent)
-            color = ("#fff7ed" if theme == "marfil" else board) if day == today else (
-                ink if day.month == today.month else muted
-            )
+                if gold:
+                    for radius, tone, stroke in ((21, "#58452d", 3), (19, "#9d743c", 2), (17, accent, 2)):
+                        draw.ellipse((center - radius, mid - radius, center + radius, mid + radius),
+                                     outline=tone, width=stroke)
+                else:
+                    draw.rounded_rectangle((center - 24, mid - 18, center + 24, mid + 18),
+                                           radius=18, fill=accent)
+                    color = "#fff7ed" if theme == "marfil" else board
             label(center, mid, day.day, 28, color=color,
                   face="bold" if day == today else "normal", anchor="mm")
         for first, last, title, palette in spans:
@@ -248,11 +279,19 @@ def render_wallpaper(today, events, reminders, parse_date, theme=DEFAULT_THEME):
         list_top = last_row + 100
         card(list_top, list_top + 254)
         label(97, list_top + 28, "Próximos eventos", 33, face="bold")
-        upcoming = [(date, title) for date, _, title in ordered_events if date.date() >= today][:3]
+        limit = 4 if gold else 3
+        upcoming = [(date, title) for date, _, title in ordered_events if date.date() >= today][:limit]
         for index, (date, title) in enumerate(upcoming):
-            y = list_top + 95 + index * 46
-            label(97, y, date.strftime("%d/%m"), 25, color=accent, face="bold")
-            label(247, y, fit(draw, title, font(28, "normal"), 854), 28)
+            if gold:
+                mid = list_top + 98 + index * 44
+                draw.ellipse((98, mid - 17, 132, mid + 17), fill=accent)
+                label(115, mid, date.day, 22, color=board, face="bold", anchor="mm")
+                label(149, mid, MONTHS[date.month - 1][:3], 22, color=muted, anchor="lm")
+                label(230, mid, fit(draw, title, font(28, "normal"), 870), 28, anchor="lm")
+            else:
+                y = list_top + 95 + index * 46
+                label(97, y, date.strftime("%d/%m"), 25, color=accent, face="bold")
+                label(247, y, fit(draw, title, font(28, "normal"), 854), 28)
         if not upcoming:
             label(97, list_top + 103, "Sin eventos próximos", 27, color=muted)
 
