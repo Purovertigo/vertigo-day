@@ -14,6 +14,12 @@ Consulta tus citas y recordatorios de Apple de un vistazo en la pantalla de bloq
 
 [Ver Ámbar a tamaño completo](ambar-vista-previa.jpg).
 
+## Elige cómo instalarlo
+
+- **[Solo iPhone](INSTALACION.md#1-solo-iphone)**. Modo local experimental con Scriptable y Atajos. Incluye Ámbar y una muestra con datos ficticios.
+- **[PC o Mac en casa](INSTALACION.md#2-ordenador-en-casa)**. Usa el equipo que ya tienes para servir el panel y los cinco fondos.
+- **[Máquina virtual](INSTALACION.md#3-maquina-virtual)**. Usa el servidor del proyecto en una VM privada, con alternativas gratuitas y sus límites.
+
 ## Elegir un fondo
 
 Abre el panel desde Safari y toca **Elegir estilo**. También puedes abrir la ruta `/estilos` en la URL de tu servidor. Las miniaturas están marcadas como **Agenda de ejemplo** y se generan con citas y recordatorios ficticios definidos en el código. Elige un diseño, introduce tu clave de sincronización y toca **Guardar estilo**. Luego ejecuta tu atajo en el iPhone para aplicar el fondo. El servidor recuerda tu elección y la usa en `/wallpaper.png`.
