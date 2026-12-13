@@ -3,7 +3,7 @@
 | Si tienes… | Empieza aquí | Qué vas a ver |
 | --- | --- | --- |
 | Solo un iPhone | [1. Solo iPhone](#solo-iphone) | El fondo Ámbar con tu agenda. |
-| Un ordenador que puedes dejar encendido | [2. Ordenador en casa](#ordenador-en-casa) | El panel y los cinco fondos. |
+| Un ordenador que puedes dejar encendido | [2. Ordenador en casa](#ordenador-en-casa) | El panel y los siete fondos. |
 | Quieres el panel sin dejar un ordenador encendido | [3. Máquina virtual](#maquina-virtual) | El mismo panel, alojado en la nube. |
 
 **Si solo quieres que el calendario aparezca en la pantalla de bloqueo, empieza por el iPhone.** Puedes probar el diseño con una agenda ficticia antes de dar acceso a tus citas.
@@ -95,7 +95,7 @@ if (-not (Test-Path token.txt)) {
 .\.venv\Scripts\waitress-serve.exe --listen=127.0.0.1:8765 app:app
 ```
 
-5. En el navegador **del ordenador**, abre [127.0.0.1:8765/estilos](http://127.0.0.1:8765/estilos). Debes ver las cinco muestras. La clave personal está dentro de `token.txt`. Consérvala y úsala solo en tu panel o tu atajo.
+5. En el navegador **del ordenador**, abre [127.0.0.1:8765/estilos](http://127.0.0.1:8765/estilos). Debes ver las siete muestras. La clave personal está dentro de `token.txt`. Consérvala y úsala solo en tu panel o tu atajo.
 
 <a id="conectar-iphone"></a>
 ### B. Conecta el iPhone por Tailscale

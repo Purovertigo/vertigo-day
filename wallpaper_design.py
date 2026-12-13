@@ -7,6 +7,8 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
+from wallpaper_today import TODAY_COLORS, render_today
+
 SIZE = (1206, 2622)
 MONTHS = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 WEEKDAYS = ("L", "M", "X", "J", "V", "S", "D")
@@ -20,6 +22,8 @@ THEMES = {
     "cristal": ("Cristal Costa", "Fotografía costera y tarjetas translúcidas."),
     "marfil": ("Marfil", "Papel cálido, tipografía editorial y acentos cobre."),
     "ambar": ("Ámbar", "Fondo oscuro, brillo dorado y próximas citas."),
+    "noche": ("Noche cálida", "Hoy, calendario y pendientes con acentos cálidos."),
+    "tinta": ("Tinta azul", "Hoy, calendario y pendientes en azul profundo."),
 }
 
 # Backdrop top and bottom, card, border, ink, muted text, accent and progress track.
@@ -128,6 +132,8 @@ def group_items(events, reminders, parse_date, grid_start, grid_end, palettes):
 
 
 def render_wallpaper(today, events, reminders, parse_date, theme=DEFAULT_THEME):
+    if theme in TODAY_COLORS:
+        return render_today(today, events, reminders, parse_date, theme, font, fit)
     theme = theme if theme in THEMES else DEFAULT_THEME
     top_color, bottom_color, board, border, ink, muted, accent, track = COLORS[theme]
     gold = theme == "ambar"

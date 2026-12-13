@@ -65,7 +65,7 @@ PAGE = """<!doctype html>
     .intro,.description{color:#d4c6b7}
     fieldset{border:0;margin:1.5rem 0;padding:0;min-width:0}
     legend{padding:0 0 .65rem;font-weight:650}
-    .choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem}
+    .choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
     .choice{display:block;cursor:pointer;background:#26211e;border:1px solid #554940;border-radius:1rem;
       padding:.5rem;overflow:hidden}
     .choice:has(input:checked){outline:2px solid #e4c4a0;outline-offset:2px}
