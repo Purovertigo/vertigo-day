@@ -24,7 +24,7 @@ Demostración visual del estilo Marfil con una agenda ficticia.
 
 ## Elige cómo instalarlo
 
-- **[Solo iPhone](INSTALACION.md#1-solo-iphone)**. Modo local experimental con Scriptable y Atajos. Incluye Ámbar y una muestra con datos ficticios.
+- **[Solo iPhone](INSTALACION.md#1-solo-iphone)**. Modo local experimental con Scriptable y Atajos. Incluye Ámbar, Noche cálida y Tinta azul. Puedes probar los tres con datos ficticios.
 - **[PC o Mac en casa](INSTALACION.md#2-ordenador-en-casa)**. Usa el equipo que ya tienes para servir el panel y los siete fondos.
 - **[Máquina virtual](INSTALACION.md#3-maquina-virtual)**. Usa el servidor del proyecto en una VM privada, con alternativas gratuitas y sus límites.
 

@@ -1,12 +1,22 @@
-// VÉRTIGO DAY · Ámbar local for Scriptable
+// VÉRTIGO DAY · Fondos locales para Scriptable
 // Copyright (c) 2026 Purovertigo · MIT
-// Shortcuts parameters: "fondo" for the real agenda, "demo" for fictitious data.
+// En Atajos: "fondo" o "demo", con un estilo opcional (ambar, noche, tinta).
 
 const months = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
-const ink = '#fff2df';
-const muted = '#c9bfaf';
-const gold = '#e7b452';
-const panel = '#171a22';
+const weekdays = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const themes = {
+  ambar: { label: 'Ámbar', ink: '#fff2df', muted: '#c9bfaf', accent: '#e7b452', panel: '#171a22' },
+  noche: {
+    label: 'Noche cálida', top: '#2e2723', bottom: '#0d0c0e', panel: '#1f1c1a', line: '#3d3631',
+    ink: '#f4eee3', muted: '#b9b0a3', accent: '#e7c391', dark: '#1f1c1a',
+    event: '#9fd8c0', reminder: '#ffd27a', highlight: '#2c3a33',
+  },
+  tinta: {
+    label: 'Tinta azul', top: '#16233a', bottom: '#070a12', panel: '#121a2a', line: '#2a3954',
+    ink: '#eef2fa', muted: '#a9b6cc', accent: '#9cc3ff', dark: '#0c1320',
+    event: '#8ee0c7', reminder: '#ffd27a', highlight: '#1d2d45',
+  },
+};
 
 function dateOnly(date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -31,10 +41,11 @@ function demoAgenda() {
   const day = (number, hour = 0) => new Date(2027, 9, number, hour);
   return {
     today: day(12),
+    now: new Date(2027, 9, 12, 16, 30),
     events: [
-      [12, 'Visita a Orión'], [12, 'Prueba de luz'], [13, 'Expo Violeta'],
+      [12, 'Visita a Orión', 16], [12, 'Prueba de luz'], [13, 'Expo Violeta'],
       [15, 'Proyecto Faro'], [21, 'Ensayo lunar'], [28, 'Cierre piloto'],
-    ].map(([date, title]) => ({ title, startDate: day(date, 17), endDate: day(date, 18) }))
+    ].map(([date, title, hour = 17]) => ({ title, startDate: day(date, hour), endDate: day(date, hour + 1) }))
       .concat({ title: 'Festival ficticio de Orión', startDate: day(16), endDate: day(19) }),
     reminders: [
       { title: 'Revisar maqueta', dueDate: day(12, 19) },
@@ -46,11 +57,12 @@ function demoAgenda() {
 }
 
 async function deviceAgenda() {
-  const today = dateOnly(new Date());
+  const now = new Date();
+  const today = dateOnly(now);
   const end = offsetDay(today, 30);
   const events = await CalendarEvent.between(today, end);
   const reminders = await Reminder.allIncomplete();
-  return { today, events: events.filter(event => event.startDate < end && endDay(event) >= today), reminders };
+  return { today, now, events: events.filter(event => event.startDate < end && endDay(event) >= today), reminders };
 }
 
 function groupItems(today, events, reminders) {
@@ -97,7 +109,9 @@ function shorten(value, width, size) {
   return text;
 }
 
-function renderAgenda(agenda, demo) {
+function renderAgenda(agenda, demo, style) {
+  const theme = themes[style];
+  const { ink, muted, accent: gold, panel } = theme;
   const { today, events, reminders } = agenda;
   const { start, weeks, items, upcoming, undated } = groupItems(today, events, reminders);
   const screen = Device.screenResolution();
@@ -135,6 +149,11 @@ function renderAgenda(agenda, demo) {
     draw.setStrokeColor(new Color(tint));
     draw.setLineWidth(2.5 * scale);
     draw.strokeEllipse(rect(cx - radius, cy - radius, radius * 2, radius * 2));
+  }
+
+  if (style !== 'ambar') {
+    drawToday(agenda, { start, weeks, items, upcoming }, theme, demo, { draw, rect, pill, text });
+    return draw.getImage();
   }
 
   function card(y, h) {
@@ -220,11 +239,163 @@ function renderAgenda(agenda, demo) {
   return draw.getImage();
 }
 
-const mode = args.shortcutParameter;
-const live = mode === 'fondo';
-const image = renderAgenda(live ? await deviceAgenda() : demoAgenda(), !live);
-if (live || mode === 'demo') {
+function drawToday(agenda, grouped, theme, demo, { draw, rect, pill, text }) {
+  const { today, now, reminders } = agenda;
+  const { start, weeks, items, upcoming } = grouped;
+  const { ink, muted, accent, panel, line, dark, event, reminder, highlight } = theme;
+  const capitalize = value => value[0].toUpperCase() + value.slice(1);
+  const isoTime = date => [date.getHours(), date.getMinutes()].map(part => String(part).padStart(2, '0')).join(':');
+  const shortDate = date => date.getDate() + ' ' + months[date.getMonth()].slice(0, 3);
+
+  // DrawContext uses pixels; use a vertical gradient across the reference canvas.
+  const top = theme.top.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+  const bottom = theme.bottom.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+  draw.setFillColor(new Color(theme.bottom));
+  draw.fillRect(new Rect(0, 0, draw.size.width, draw.size.height));
+  for (let band = 0; band < 120; band++) {
+    const color = top.map((value, i) => Math.round(value + (bottom[i] - value) * band / 119));
+    const fill = '#' + color.map(value => value.toString(16).padStart(2, '0')).join('');
+    draw.setFillColor(new Color(fill));
+    const y = band * 2622 / 120;
+    draw.fillRect(rect(0, y, 1206, Math.min(2622 / 120 + 1, 2622 - y)));
+  }
+
+  function card(x, y, width, height) {
+    pill(x, y, width, height, line, 42);
+    pill(x + 2, y + 2, width - 4, height - 4, panel, 40);
+  }
+
+  if (demo) {
+    pill(378, 661, 450, 62, panel);
+    text('AGENDA DE EJEMPLO', 378, 678, 450, 25, ink, true, 'center');
+  }
+
+  const todayKey = dayNumber(today);
+  const year = today.getFullYear();
+  const firstDay = dayNumber(new Date(year, 0, 1));
+  const total = dayNumber(new Date(year + 1, 0, 1)) - firstDay;
+  const elapsed = todayKey - firstDay + 1;
+  const remaining = total - elapsed;
+  const todays = upcoming.filter(item => item.startDate < offsetDay(today, 1) && endDay(item) >= today);
+  const isAllDay = item => item.isAllDay || item.startDate < today;
+  const isCurrent = item => !isAllDay(item) && item.startDate <= now && now < item.endDate;
+  const next = todays.find(item => !isAllDay(item) && item.startDate > now);
+  const featured = todays.filter(item => isCurrent(item) || item === next);
+  const visible = featured.concat(todays.filter(item => !featured.includes(item)))
+    .slice(0, 4).sort((a, b) => a.startDate - b.startDate);
+
+  const topY = 805;
+  const todayHeight = 282 + Math.max(1, visible.length) * 55;
+  card(58, topY, 1090, todayHeight);
+  text(capitalize(weekdays[today.getDay()]), 98, topY + 36, 720, 30, accent, true);
+  text(today.getDate() + ' de ' + months[today.getMonth()], 98, topY + 85, 800, 60, ink, true);
+  text(Math.round(elapsed / total * 100) + '%', 902, topY + 43, 206, 39, accent, true, 'right');
+  text('del año', 902, topY + 99, 206, 23, muted, false, 'right');
+  pill(98, topY + 175, 1010, 12, line);
+  pill(98, topY + 175, 1010 * elapsed / total, 12, accent);
+  const daysLeft = remaining === 1 ? 'Queda 1 día' : 'Quedan ' + remaining + ' días';
+  text(daysLeft, 690, topY + 201, 418, 22, muted, false, 'right');
+
+  if (!visible.length) text('Sin citas hoy', 98, topY + 254, 1010, 30, muted);
+  for (const [index, item] of visible.entries()) {
+    const y = topY + 244 + index * 55;
+    const allDay = isAllDay(item);
+    const status = isCurrent(item) ? 'Ahora' : item === next ? 'Siguiente' : '';
+    if (status) pill(82, y, 1042, 51, highlight, 16);
+    const timeLabel = allDay ? 'Todo el día' : isoTime(item.startDate);
+    text(timeLabel, 98, y + 11, 177, 24, accent, true);
+    pill(285, y + 10, 5, 29, event);
+    text(item.title, 309, y + 8, status ? 635 : 794, 29, ink);
+    if (status) text(status, 956, y + 12, 152, 22, accent, true, 'right');
+  }
+  if (todays.length > visible.length) {
+    text('+' + (todays.length - visible.length) + ' más', 903, topY + todayHeight - 38, 205, 20, muted, false, 'right');
+  }
+
+  const midY = topY + todayHeight + 24;
+  card(58, midY, 533, 440);
+  card(615, midY, 533, 440);
+  text(capitalize(months[today.getMonth()]), 87, midY + 28, 475, 36, ink, true);
+  for (const [col, name] of Array.from('LMXJVSD').entries()) {
+    text(name, 86 + col * 68, midY + 90, 68, 20, muted, false, 'center');
+  }
+  const rowHeight = Math.min(53, 302 / weeks);
+  for (let i = 0; i < weeks * 7; i++) {
+    const day = offsetDay(start, i);
+    const key = dayNumber(day);
+    const x = 86 + (i % 7) * 68;
+    const y = midY + 122 + Math.floor(i / 7) * rowHeight;
+    if (key === todayKey) pill(x + 15, y - 2, 38, 38, accent);
+    const color = key === todayKey ? dark : day.getMonth() === today.getMonth() ? ink : muted;
+    text(day.getDate(), x, y + 3, 68, 23, color, key === todayKey, 'center');
+    const dayItems = items.get(key) || [];
+    if (!dayItems.length || day.getMonth() !== today.getMonth()) continue;
+    const marks = dayItems.slice(0, 3);
+    marks.forEach((item, index) => {
+      pill(x + 31 - (marks.length - 1) * 5 + index * 10, y + 38, 6, 6, item.type === 'reminder' ? reminder : event);
+    });
+  }
+
+  text('Pendiente', 645, midY + 28, 333, 36, ink, true);
+  text(reminders.length, 1000, midY + 35, 118, 26, muted, true, 'right');
+  const ordered = reminders.slice().sort((a, b) => (a.dueDate || Infinity) - (b.dueDate || Infinity));
+  if (!ordered.length) text('Nada pendiente', 645, midY + 104, 473, 26, muted);
+  for (const [index, task] of ordered.slice(0, 5).entries()) {
+    const y = midY + 102 + index * 57;
+    const delta = task.dueDate ? dayNumber(task.dueDate) - todayKey : Infinity;
+    const due = delta < 0 ? 'Vencido' : delta === 0 ? 'Hoy' : delta === 1 ? 'Mañana'
+      : task.dueDate ? shortDate(task.dueDate) : 'Sin fecha';
+    pill(645, y + 5, 5, 42, reminder);
+    text(task.title, 666, y, 452, 25, ink);
+    text(due, 666, y + 30, 452, 19, delta <= 0 ? reminder : muted);
+  }
+  if (ordered.length > 5) text('+' + (ordered.length - 5) + ' más', 948, midY + 397, 170, 20, muted, false, 'right');
+
+  const listY = midY + 464;
+  const listHeight = 2240 - listY;
+  card(58, listY, 1090, listHeight);
+  text('Próximos días', 98, listY + 28, 720, 36, ink, true);
+  text('VÉRTIGO DAY', 868, listY + 38, 240, 21, accent, true, 'right');
+  let shown = 0;
+  const maxRows = Math.floor((listHeight - 144) / 66);
+  for (let offset = 1; offset <= 14 && shown < maxRows; offset++) {
+    const date = offsetDay(today, offset);
+    const dayEvents = upcoming.filter(item => item.startDate < offsetDay(date, 1) && endDay(item) >= date);
+    const dayTasks = ordered.filter(task => task.dueDate && dayNumber(task.dueDate) === dayNumber(date));
+    if (!dayEvents.length && !dayTasks.length) continue;
+    const y = listY + 88 + shown * 66;
+    const first = dayEvents[0];
+    const timed = first && !first.isAllDay && first.startDate >= date;
+    const title = first ? (timed ? isoTime(first.startDate) + '  ' : '') + first.title : 'Recordar · ' + dayTasks[0].title;
+    const extra = dayEvents.length + dayTasks.length - 1;
+    text(offset === 1 ? 'Mañana' : capitalize(weekdays[date.getDay()].slice(0, 3)), 98, y + 1, 140, 21, accent, true);
+    text(shortDate(date), 98, y + 28, 140, 20, muted);
+    pill(254, y + 7, 5, 39, first ? event : reminder);
+    text(title, 278, y + 9, extra ? 716 : 827, 28, ink);
+    if (extra) text('+' + extra, 1003, y + 13, 105, 22, muted, true, 'right');
+    shown++;
+  }
+  if (!shown) text('Sin citas ni recordatorios en las próximas dos semanas', 98, listY + 108, 1010, 25, muted);
+  text('Actualizado ' + shortDate(now) + ' · ' + isoTime(now), 775, 2198, 333, 18, muted, false, 'right');
+}
+
+const parameter = typeof args.shortcutParameter === 'string' ? args.shortcutParameter.trim().toLowerCase() : '';
+const [mode, requested = 'ambar'] = parameter.split(/\s+/);
+const normalized = requested === 'ámbar' ? 'ambar' : requested;
+if (mode === 'fondo' || mode === 'demo') {
+  if (!Object.prototype.hasOwnProperty.call(themes, normalized)) {
+    throw new Error('Elige uno de estos fondos: ambar, noche o tinta.');
+  }
+  const live = mode === 'fondo';
+  const image = renderAgenda(live ? await deviceAgenda() : demoAgenda(), !live, normalized);
   Script.setShortcutOutput(Data.fromPNG(image).toBase64String());
 } else if (config.runsInApp) {
-  await QuickLook.present(image);
+  const picker = new Alert();
+  picker.title = 'Elige un fondo';
+  picker.message = 'La vista previa usa una agenda de ejemplo.';
+  const styles = Object.keys(themes);
+  styles.forEach(style => picker.addAction(themes[style].label));
+  picker.addCancelAction('Cancelar');
+  const index = await picker.presentSheet();
+  if (index >= 0) await QuickLook.present(renderAgenda(demoAgenda(), true, styles[index]));
 }

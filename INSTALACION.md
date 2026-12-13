@@ -2,7 +2,7 @@
 
 | Si tienes… | Empieza aquí | Qué vas a ver |
 | --- | --- | --- |
-| Solo un iPhone | [1. Solo iPhone](#solo-iphone) | El fondo Ámbar con tu agenda. |
+| Solo un iPhone | [1. Solo iPhone](#solo-iphone) | Ámbar, Noche cálida o Tinta azul con tu agenda. |
 | Un ordenador que puedes dejar encendido | [2. Ordenador en casa](#ordenador-en-casa) | El panel y los siete fondos. |
 | Quieres el panel sin dejar un ordenador encendido | [3. Máquina virtual](#maquina-virtual) | El mismo panel, alojado en la nube. |
 
@@ -18,9 +18,11 @@ Necesitas dos apps: **Atajos** de Apple y [**Scriptable** de la App Store](https
 
 1. Desde Safari en el iPhone, abre [VERTIGO-DAY-iPhone.scriptable](VERTIGO-DAY-iPhone.scriptable?raw=true) y guarda el archivo en **Archivos**.
 2. En **Archivos**, mantén pulsado el archivo y toca **Compartir → Scriptable**. Si no ves Scriptable, toca **Más** en la fila de apps.
-3. En **Scriptable**, toca **VÉRTIGO DAY · iPhone** y pulsa ▶︎. Debe salir una imagen marcada **Agenda de ejemplo**. Esta prueba solo usa citas inventadas.
+3. En **Scriptable**, toca **VÉRTIGO DAY · iPhone** pulsa ▶︎ y elige un fondo. Debe salir una imagen marcada **Agenda de ejemplo**. Esta prueba solo usa citas inventadas.
 
 Si el archivo no se puede importar, abre [el código](vertigo-day-iphone.js), pulsa **Raw** y copia el texto entero. En Scriptable toca **+**, pega el texto y nombra el script **VÉRTIGO DAY · iPhone**. Luego repite el paso 3.
+
+**Si ya lo tienes instalado**, abre [el código](vertigo-day-iphone.js), pulsa **Raw** y copia el texto entero. Abre tu script en Scriptable y sustituye el código. Así el atajo que ya tienes sigue apuntando al mismo script.
 
 ### B. Crea el atajo que pone el fondo
 
@@ -38,6 +40,18 @@ Si el archivo no se puede importar, abre [el código](vertigo-day-iphone.js), pu
 3. Pulsa ▶︎ en Atajos con el iPhone desbloqueado. Acepta los avisos que correspondan y confirma la vista previa si aparece. Bloquea el iPhone y comprueba que ves **Agenda de ejemplo**.
 4. Si todo se ve bien, cambia `demo` por `fondo` en la acción **Texto** y vuelve a ejecutar. Concede a Scriptable acceso a **Calendarios** y **Recordatorios** cuando iOS lo pida. Al bloquear el iPhone, el fondo debe reflejar tus citas y recordatorios.
 
+### Elige el diseño del atajo
+
+La primera acción **Texto** indica qué fondo quieres usar. Escribe una de estas opciones y ejecuta el atajo para aplicarla.
+
+| Diseño | Con agenda de ejemplo | Con tu agenda |
+| --- | --- | --- |
+| Ámbar | `demo` | `fondo` |
+| Noche cálida | `demo noche` | `fondo noche` |
+| Tinta azul | `demo tinta` | `fondo tinta` |
+
+Los dos fondos nuevos muestran las citas de hoy, el mes, los recordatorios pendientes y los próximos días. Puedes abrir Scriptable y previsualizar cada diseño con citas inventadas. La selección de la vista previa es independiente del texto guardado en el atajo.
+
 ### C. Si quieres que se actualice solo
 
 Primero comprueba que la ejecución manual termina bien. Después puedes hacer esta prueba:
@@ -51,7 +65,7 @@ Primero comprueba que la ejecución manual termina bien. Después puedes hacer e
 
 ### Si te atascas en el iPhone
 
-- **Sale «Agenda de ejemplo» cuando esperabas tus citas.** Revisa que la primera acción tenga `fondo` y que su resultado llegue al parámetro de Scriptable.
+- **Sale «Agenda de ejemplo» cuando esperabas tus citas.** Revisa que la primera acción tenga `fondo`, `fondo noche` o `fondo tinta` y que su resultado llegue al parámetro de Scriptable.
 - **No aparecen tus citas o recordatorios.** Revisa **Ajustes → Privacidad y seguridad → Calendarios / Recordatorios → Scriptable**. Para la prueba, crea una cita próxima y un recordatorio sin completar con fecha.
 - **Atajos dice que no hay imagen.** Comprueba que Base64 esté en **Decodificar**. Para saber en qué punto falla, añade temporalmente **Vista rápida** justo después de **Obtener imágenes de la entrada**.
 - **La imagen se corta o cubre el reloj.** Abre la vista previa del fondo, ajusta el zoom y confirma solo cuando se vea la cuadrícula completa. El encuadre puede variar según el modelo y los widgets.
