@@ -16,13 +16,14 @@ Necesitas dos apps: **Atajos** de Apple y [**Scriptable** de la App Store](https
 
 ### A. Importa el archivo en Scriptable
 
-1. Desde Safari en el iPhone, abre [VERTIGO-DAY-iPhone.scriptable](VERTIGO-DAY-iPhone.scriptable?raw=true) y guarda el archivo en **Archivos**.
-2. En **Archivos**, mantén pulsado el archivo y toca **Compartir → Scriptable**. Si no ves Scriptable, toca **Más** en la fila de apps.
-3. En **Scriptable**, toca **VÉRTIGO DAY · iPhone** pulsa ▶︎ y elige un fondo. Debe salir una imagen marcada **Agenda de ejemplo**. Esta prueba solo usa citas inventadas.
+1. Abre en **Safari** la [descarga de VÉRTIGO DAY para iPhone (.zip)](https://raw.githubusercontent.com/Purovertigo/vertigo-day/main/VERTIGO-DAY-iPhone.zip). Si Safari te pregunta, toca **Descargar**.
+2. En **Archivos → Descargas**, toca **VERTIGO-DAY-iPhone.zip**. Se creará una carpeta. Si no encuentras el ZIP, toca la flecha de descargas en Safari para localizarlo.
+3. Abre la carpeta, mantén pulsado **VERTIGO-DAY-iPhone.scriptable** y toca **Compartir → Scriptable**. Si no ves Scriptable, toca **Más** en la fila de apps.
+4. En **Scriptable**, abre **VÉRTIGO DAY · iPhone**, pulsa ▶︎ y elige un fondo. Verás una imagen marcada **Agenda de ejemplo**.
 
-Si el archivo no se puede importar, abre [el código](vertigo-day-iphone.js), pulsa **Raw** y copia el texto entero. En Scriptable toca **+**, pega el texto y nombra el script **VÉRTIGO DAY · iPhone**. Luego repite el paso 3.
+**Si ya lo tienes instalado**, abre [el código para copiar](https://raw.githubusercontent.com/Purovertigo/vertigo-day/main/vertigo-day-iphone.js), mantén pulsado el texto y toca **Seleccionar todo → Copiar**. Abre tu script en Scriptable y sustituye el código. Así el atajo que ya tienes sigue apuntando al mismo script.
 
-**Si ya lo tienes instalado**, abre [el código](vertigo-day-iphone.js), pulsa **Raw** y copia el texto entero. Abre tu script en Scriptable y sustituye el código. Así el atajo que ya tienes sigue apuntando al mismo script.
+Si la importación desde Archivos falla, puedes usar ese mismo código. En Scriptable toca **+**, pega el texto y nombra el script **VÉRTIGO DAY · iPhone**.
 
 ### B. Crea el atajo que pone el fondo
 
